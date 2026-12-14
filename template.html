@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard del Balance del SPNF</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap');
+:root{--bg:#ffffff;
+--bg2:#f6f8fa;
+--bg3:#eaeef2;
+--border:#d0d7de;
+--text:#1f2328;
+--text2:#656d76;
+--accent:#0969da;
+--accent2:#1a7f37;
+--warn:#cf222e;
+--gold:#9a6700;
+--info:#39d0d8;
+--hm-base:236,240,244;
+--font:"IBM Plex Sans",sans-serif;
+--mono:"IBM Plex Mono",monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:var(--font);font-size:14px;min-height:100vh}
+header{background:var(--bg2);border-bottom:1px solid var(--border);padding:16px 24px;display:flex;align-items:center;gap:16px;position:sticky;top:0;z-index:100}
+.logo{font-family:var(--mono);font-size:11px;color:var(--accent);letter-spacing:.12em;text-transform:uppercase;border:1px solid var(--accent);padding:3px 8px;border-radius:3px;white-space:nowrap}
+header h1{font-size:15px;font-weight:500}.subtitle{font-size:12px;color:var(--text2);margin-left:auto;text-align:right}
+.container{max-width:1400px;margin:0 auto;padding:24px}
+.tabs{display:flex;gap:2px;background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:4px;margin-bottom:24px;overflow-x:auto}
+.tab{padding:7px 14px;border-radius:5px;cursor:pointer;font-size:13px;font-family:var(--font);color:var(--text2);white-space:nowrap;transition:all .15s;border:none;background:none}
+.tab:hover{color:var(--text);background:var(--bg3)}.tab.active{background:var(--accent);color:#fff;font-weight:500}
+.tab-panel{display:none}.tab-panel.active{display:block}
+.controls{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:20px;padding:14px 16px;background:var(--bg2);border:1px solid var(--border);border-radius:8px}
+.controls label{font-size:12px;color:var(--text2);text-transform:uppercase;letter-spacing:.05em;white-space:nowrap}.arr{color:var(--text2)}
+select{background:var(--bg3);border:1px solid var(--border);color:var(--text);padding:6px 10px;border-radius:5px;font-size:13px;font-family:var(--font);cursor:pointer;outline:none}
+select:focus,.mbtn:focus-visible,.tab:focus-visible{border-color:var(--accent);outline:2px solid var(--accent);outline-offset:1px}
+.measure-btns{display:flex;gap:4px}
+.mbtn{padding:5px 12px;border-radius:4px;border:1px solid var(--border);background:var(--bg3);color:var(--text2);font-size:12px;cursor:pointer;transition:all .15s;font-family:var(--font)}
+.mbtn:hover{border-color:var(--accent);color:var(--accent)}.mbtn.active{background:var(--accent);border-color:var(--accent);color:#fff}
+.chip{font-family:var(--mono);font-size:11px;color:var(--text2);background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:2px 9px;margin-left:auto}
+.dual{position:relative;width:220px;height:22px}.dual .rail,.dual .fill{position:absolute;top:9px;height:4px;border-radius:2px}
+.dual .rail{left:0;right:0;background:var(--bg3)}.dual .fill{background:var(--accent)}
+.dual input{position:absolute;inset:0;width:100%;margin:0;background:none;pointer-events:none;-webkit-appearance:none;appearance:none}
+.dual input::-webkit-slider-runnable-track{background:none}.dual input::-moz-range-track{background:none}
+.dual input::-webkit-slider-thumb{pointer-events:auto;-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:#fff;border:2px solid var(--accent);box-shadow:0 1px 3px rgba(31,35,40,.2);cursor:pointer}
+.dual input::-moz-range-thumb{pointer-events:auto;width:10px;height:10px;border-radius:50%;background:#fff;border:2px solid var(--accent);box-shadow:0 1px 3px rgba(31,35,40,.2);cursor:pointer}
+.dual input:focus-visible::-webkit-slider-thumb{outline:2px solid var(--accent);outline-offset:2px}
+.kpi-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:20px}
+.kpi{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:14px 16px;position:relative;overflow:hidden}
+.kpi::before{content:"";position:absolute;top:0;left:0;right:0;height:2px}
+.kpi.blue::before{background:var(--accent)}.kpi.green::before{background:var(--accent2)}.kpi.red::before{background:var(--warn)}
+.kpi-label{font-size:11px;color:var(--text2);text-transform:uppercase;letter-spacing:.07em;margin-bottom:6px}
+.kpi-val{font-family:var(--mono);font-size:24px;font-weight:500;line-height:1}
+.kpi-val.bad{color:var(--warn)}.kpi-val.good{color:var(--accent2)}.kpi-val.neu{color:var(--text)}
+.kpi-sub{font-size:11px;color:var(--text2);margin-top:4px}
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:20px;margin-bottom:16px}
+.card-title{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--text2);margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.card-title .bar{display:inline-block;width:3px;height:14px;border-radius:2px;background:var(--accent)}
+.sub{font-size:11px;color:var(--text2);margin-top:12px;line-height:1.5}
+canvas{max-height:320px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:900px){.grid2{grid-template-columns:1fr}}
+.contrib-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:13px}
+thead th{background:var(--bg3);padding:8px 12px;text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--text2);border-bottom:1px solid var(--border);white-space:nowrap}
+tbody tr{border-bottom:1px solid var(--border);transition:background .1s}tbody tr:hover{background:var(--bg3)}
+tbody td{padding:7px 12px;color:var(--text)}tbody td.num{font-family:var(--mono);font-size:12px;text-align:right;white-space:nowrap}
+.contrib-bar{display:inline-block;height:8px;border-radius:2px;vertical-align:middle;min-width:2px}
+#loading{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;z-index:999}
+.spinner{width:36px;height:36px;border:3px solid var(--bg3);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}#loading p{color:var(--text2);font-size:13px}
+#error-msg{display:none;background:rgba(207,34,46,.1);border:1px solid var(--warn);border-radius:8px;padding:16px 20px;color:var(--warn);font-size:13px;margin-bottom:20px}
+.doc{max-width:920px;line-height:1.65}.doc h2{font-size:17px;font-weight:600;margin:30px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--border)}.doc h2:first-child{margin-top:0}
+.doc p{margin:0 0 12px}.doc ul{margin:0 0 12px 22px}.doc li{margin-bottom:6px}
+.doc .formula{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:14px 16px;margin:0 0 14px;overflow-x:auto;text-align:center}
+.doc .note{background:var(--bg);border-left:3px solid var(--accent);border-radius:0 6px 6px 0;padding:10px 14px;margin:0 0 14px;font-size:13px;color:var(--text2)}
+.doc .mono{font-family:var(--mono);background:var(--bg3);padding:1px 6px;border-radius:4px;font-size:12px}
+</style>
+</head>
+<body>
+<div id="loading"><div class="spinner"></div><p>Cargando datos...</p></div>
+<header>
+  <div class="logo">Fuente &middot; MEFP / INE</div>
+  <h1>Dashboard del Balance del SPNF</h1>
+  <div class="subtitle" id="hdr-range"></div>
+</header>
+<div class="container">
+  <div id="error-msg" role="alert"></div>
+  <div class="tabs" id="tabs" role="tablist" aria-label="Secciones del dashboard"></div>
+  <div class="controls" id="win" role="group" aria-label="Ventana temporal">
+    <label for="w-a">Periodo</label><select id="w-a" aria-label="Desde"></select><span class="arr" aria-hidden="true">&#8594;</span><select id="w-b" aria-label="Hasta"></select>
+    <div class="dual"><div class="rail"></div><div class="fill" id="w-fill"></div><input type="range" id="r-a" min="0" aria-label="Inicio de la ventana"><input type="range" id="r-b" min="0" aria-label="Fin de la ventana"></div>
+    <div class="measure-btns" role="group" aria-label="Rangos rápidos"><button class="mbtn" data-yrs="1">1A</button><button class="mbtn" data-yrs="3">3A</button><button class="mbtn" data-yrs="5">5A</button><button class="mbtn" data-yrs="10">10A</button><button class="mbtn" data-yrs="0">Todo</button></div>
+    <div class="measure-btns" role="group" aria-label="Granularidad"><button class="mbtn" data-gran="T">Trimestral</button><button class="mbtn" data-gran="A4">4 trimestres</button><button class="mbtn" data-gran="A">Anual</button></div>
+    <div class="measure-btns" role="group" aria-label="Serie del PIB"><button class="mbtn" data-pib="pp">PIB sin empalme</button><button class="mbtn" data-pib="pe">PIB empalmado</button></div>
+    <span class="chip" id="w-chip" aria-live="polite"></span>
+  </div>
+  <div id="panels">
+  <div class="tab-panel" id="tab-doc" role="tabpanel" aria-labelledby="tb-doc"><div class="card"><div class="doc" id="doc-content">
+    <h2>¿Qúe mide este dashboard?</h2>
+    <p>Las <strong>operaciones consolidadas del Sector Público No Financiero (SPNF)</strong> registran los ingresos y egresos del gobierno general y las empresas públicas no financieras, en millones de bolivianos. Cada balance se expresa en millones de Bolivianos y como porcentaje del PIB a precios corrientes. El Superávit = bueno (verde); déficit = malo (rojo).</p>
+    <h2>Balances</h2>
+    <div class="formula">\[ B^{glob}_t = IT_t - ET_t \qquad B^{prim}_t = IT_t - ET_t + I^{ext}_t + I^{int}_t \qquad B^{cor}_t = IC_t - EC_t \]</div>
+    <p>donde \(IT\) son ingresos totales, \(ET\) egresos totales, \(IC\) ingresos corrientes, \(EC\) egresos corrientes, e \(I^{ext}\), \(I^{int}\) los intereses de la deuda externa e interna. El balance global coincide con SUP (DEF) GLOBAL y el corriente con SUP (DEF) CORRIENTE de la fuente.</p>
+    <h2>Granularidad y razón al PIB</h2>
+    <div class="formula">\[ b_t = 100\cdot\frac{B_t}{PIB_t} \qquad X^{4T}_t=\sum_{j=0}^{3}X_{t-j} \qquad X^{anual}_a=\sum_{q=1}^{4}X_{a,q} \]</div>
+    <p>Los flujos se suman: el año es la suma de sus cuatro trimestres y <span class="mono">4 trimestres</span> es la suma móvil de los últimos cuatro, que elimina la estacionalidad y se actualiza cada trimestre. Los cocientes se calculan sobre las series ya agregadas.</p>
+    <h2>PIB y cambio de base</h2>
+    <p>El PIB a precios corrientes proviene del INE con dos bases: 1990 (hasta 2016, publicado en miles de Bs y convertido a millones) y 2017 (desde 2017). <strong>PIB sin empalme</strong> las une tal cual; el nivel sube de golpe en 2017 por el cambio metodológico, no por la economía, y las razones antes y después de ese año no son comparables. Las ventanas de 4 trimestres que cruzan 2017 mezclan ambas bases.</p>
+    <div class="formula">\[ PIB^{emp}_t = f\cdot PIB^{b1990}_t\;\;(t<2017),\qquad f=\frac{\sum_q PIB^{b2017}_{2017,q}}{\sum_q PIB^{b1990}_{2017,q}} \]</div>
+    <p><strong>PIB empalmado</strong> retropola la base 1990 con el factor \(f\) del año de enlace (<span class="mono" id="f-emp"></span>). Es una aproximación: la razón entre bases no es constante en los años de solape (2017-2024), as&iacute; que sirve para ver tendencia, no cifras exactas.</p>
+    <h2>Ingresos y egresos</h2>
+    <div class="formula">\[ s_{i,t}=100\cdot\frac{X_{i,t}}{X^{total}_t} \qquad g_{i,t}=100\left(\frac{X_{i,t}}{X_{i,t-k}}-1\right) \]</div>
+    <p>Los componentes suman exactamente el total de cada periodo (ingresos: corrientes + capital; egresos: corrientes + capital). El crecimiento es <strong>nominal</strong> (sin deflactar) frente al mismo trimestre del a&ntilde;o anterior (k=4), a los 4 trimestres previos (k=4) o al a&ntilde;o anterior (k=1), y solo se calcula sobre series positivas.</p>
+    <h2>Actualización y notas</h2>
+    <ul><li>Los trimestres completos de 2025 y 2026 provienen de los archivos mensuales del MEFP y reemplazan a la serie histórica.</li>
+    <li>Un trimestre con menos de tres meses no entra a las series; se usa en el <em>acumulado</em> del a&ntilde;o frente al mismo periodo del a&ntilde;o anterior.</li>
+    <li>Las cifras recientes son preliminares y sujetas a revisión.</li></ul>
+    <p><em>Fuente: Ministerio de Economía y Finanzas Públicas (MEFP); PIB: Instituto Nacional de Estadística (INE). Generado: <span id="gen-date"></span></em></p>
+  </div></div></div>
+  </div>
+</div>
+<!--INLINE_DATA-->
+<script>
+var D=null,S={tab:"glob",gran:"T",a:0,b:1,pib:"pp",ing:"nivel",egr:"nivel"},CH={},tmr=0,raf=0,MATH=false,PAL=[];
+var NF=new Intl.NumberFormat("es-BO",{maximumFractionDigits:0});
+var NAMES={glob:"Balance global",prim:"Balance primario",cor:"Balance corriente",ing:"Ingresos",egr:"Egresos",doc:"Documentación"};
+var BAL={glob:"bal_glob",prim:"bal_prim",cor:"bal_cor"};
+var GN={T:"trimestral",A4:"suma de 4 trimestres",A:"anual"},PN={pp:"PIB sin empalme",pe:"PIB empalmado"};
+var MEAS=[["nivel","Millones de Bs"],["pib","% del PIB"],["part","Participación"]];
+var CMP={ing:{t:"Ingresos",tot:"ing_tot",c:[["ing_trib","Ingresos tributarios"],["ing_hidroimp","Impuestos s/ hidrocarburos"],["ing_hidro","Hidrocarburos"],["ing_otemp","Otras empresas"],["ing_transf","Transferencias corrientes"],["ing_otros","Otros ingresos corrientes"],["ing_cap","Ingresos de capital"]]},
+ egr:{t:"Egresos",tot:"egr_tot",c:[["egr_pers","Servicios personales"],["egr_bys","Bienes y servicios"],["egr_intext","Intereses deuda externa"],["egr_intint","Intereses deuda interna"],["egr_transf","Transferencias corrientes"],["egr_otros","Otros egresos corrientes"],["egr_noident","Gastos no identificados"],["egr_cap","Egresos de capital"]]}};
+function $(i){return document.getElementById(i);}
+function cv(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim();}
+function G(){return D.gran[S.gran];}
+function sl(k){return G().s[k].slice(S.a,S.b+1);}
+function fmt(v,u,d){if(v==null||isNaN(v))return"--";d=d==null?2:d;if(u==="%")return(v>0?"+":"")+v.toFixed(d)+"%";if(u==="p")return v.toFixed(d)+"%";return NF.format(v);}
+function sg(v){return v==null?"neu":v>0?"good":v<0?"bad":"neu";}
+function kpi(l,v,s,c){return'<div class="kpi '+(c==="good"?"green":c==="bad"?"red":"blue")+'"><div class="kpi-label">'+l+'</div><div class="kpi-val '+c+'">'+v+'</div>'+(s?'<div class="kpi-sub">'+s+'</div>':"")+'</div>';}
+function mean(a){var x=a.filter(function(v){return v!=null});return x.length?x.reduce(function(s,v){return s+v},0)/x.length:null;}
+function mk(id,cfg){if(CH[id])CH[id].destroy();CH[id]=new Chart($(id).getContext("2d"),cfg);}
+function opts(u){var t=cv("--text2"),g=cv("--bg3");return{responsive:true,animation:{duration:200},interaction:{mode:"index",intersect:false},
+ plugins:{legend:{display:false},tooltip:{backgroundColor:cv("--bg2"),borderColor:cv("--border"),borderWidth:1,titleColor:cv("--text"),bodyColor:t,footerColor:t,padding:{x:10,y:8},cornerRadius:6,callbacks:{label:function(c){return" "+c.dataset.label+": "+fmt(c.raw,u)}}}},
+ scales:{x:{ticks:{color:t,font:{size:10},maxTicksLimit:12},grid:{color:g}},y:{ticks:{color:t,callback:function(x){return u==="bs"?NF.format(x):x+"%"}},grid:{color:g}}}};}
+var QB={id:"qb",afterDatasetsDraw:function(c){var o=c.options.plugins.qb;if(!o||o.i==null||o.i<1)return;var x=c.scales.x,px=x.getPixelForValue(o.i)-x.width/c.data.labels.length/2,a=c.chartArea,t=c.ctx;
+ t.save();t.setLineDash([4,3]);t.strokeStyle=cv("--text2");t.lineWidth=1;t.beginPath();t.moveTo(px,a.top);t.lineTo(px,a.bottom);t.stroke();t.setLineDash([]);t.fillStyle=cv("--text2");t.font="10px "+cv("--mono");t.fillText("Cambio de base",px+4,a.top+10);t.restore();}};
+function brk(L){return S.pib==="pp"?L.findIndex(function(l){return l.slice(-4)==="2017"}):-1;}
+function bar(L,v,name,u){var C=function(x){return x<0?cv("--warn"):cv("--accent2")};
+ return{type:"bar",data:{labels:L,datasets:[{label:name,data:v,backgroundColor:v.map(function(x){return C(x)+"BF"}),hoverBackgroundColor:v.map(C),borderRadius:2}]},options:opts(u)};}
+function renderBal(k){
+  var key=BAL[k],L=G().p.l.slice(S.a,S.b+1),v=sl(key),r=sl(S.pib+"_"+key),n=L.length-1,Y=D.ytd,y=Y.items[key],
+      ok=r.filter(function(x){return x!=null}),mn=ok.length?Math.min.apply(null,ok):null,nv=v.filter(function(x){return x!=null}).length;
+  $("k-"+k).innerHTML=kpi("Último periodo · "+L[n],fmt(v[n],"bs"),"Millones de Bs · "+GN[S.gran],sg(v[n]))
+   +kpi("% del PIB · "+L[n],fmt(r[n],"%"),PN[S.pib],sg(r[n]))
+   +kpi("Promedio de la ventana",fmt(mean(r),"%"),"% del PIB · "+L.length+" periodos",sg(mean(r)))
+   +kpi("Mínimo de la ventana",fmt(mn,"%"),mn==null?"":L[r.indexOf(mn)],sg(mn))
+   +kpi("Periodos con superávit",v.filter(function(x){return x>0}).length+" de "+nv,"dentro de la ventana","neu")
+   +kpi("Acumulado Ene–"+Y.mes+" "+Y.anio,fmt(y.act,"bs"),"Mismo periodo "+Y.previo+": "+fmt(y.prev,"bs"),sg(y.act));
+  mk("c1-"+k,bar(L,v,NAMES[k],"bs"));
+  var c=bar(L,r,NAMES[k]+" / PIB","%");c.plugins=[QB];c.options.plugins.qb={i:brk(L)};mk("c2-"+k,c);
+  $("n-"+k).textContent=S.pib==="pp"?"PIB sin empalme: base 1990 hasta 2016 y base 2017 desde 2017. La línea punteada marca el cambio de base; por esa razón el nivel del PIB sube ≈"+((D.meta.factor_empalme-1)*100).toFixed(0)+"% y las razones antes y después de 2017 no son comparables.":"PIB empalmado: la serie base 1990 (hasta 2016) se multiplica por "+D.meta.factor_empalme.toFixed(4)+", la razón entre ambas bases en 2017. Es una aproximación.";
+}
+function renderCmp(k){
+  var C=CMP[k],L=G().p.l.slice(S.a,S.b+1),n=L.length-1,m=S[k],pre=m==="nivel"?"":m==="pib"?S.pib+"_":"s_",u=m==="nivel"?"bs":"p",tot=C.tot,
+      at=function(q){return G().s[q][S.b]},best=C.c.reduce(function(a,x){return at("s_"+x[0])>at("s_"+a[0])?x:a},C.c[0]);
+  $("k-"+k).innerHTML=kpi(C.t+" totales · "+L[n],fmt(at(tot),"bs"),"Millones de Bs · "+GN[S.gran],"neu")
+   +kpi("% del PIB",fmt(at(S.pib+"_"+tot),"p"),PN[S.pib],"neu")
+   +kpi("Crecimiento nominal",fmt(at("g_"+tot),"%"),"vs "+(S.gran==="A"?"el año anterior":S.gran==="T"?"el mismo trimestre del año anterior":"los 4 trimestres previos"),"neu")
+   +kpi("Mayor componente",fmt(at("s_"+best[0]),"p"),best[1],"neu");
+  $("t1-"+k).textContent=C.t+" por componente — "+MEAS.filter(function(x){return x[0]===m})[0][1];
+  var cfg={type:"bar",data:{labels:L,datasets:C.c.map(function(x,i){return{label:x[1],data:sl(pre+x[0]),backgroundColor:PAL[i]+"CC",borderColor:PAL[i],borderWidth:.5,stack:"s"}})},options:opts(u)},o=cfg.options;
+  o.scales.x.stacked=o.scales.y.stacked=true;o.plugins.legend={display:true,labels:{color:cv("--text2"),font:{size:11},boxWidth:12}};
+  o.plugins.tooltip.callbacks.footer=function(it){return"Total: "+fmt(it.reduce(function(s,i){return s+(i.raw||0)},0),u)};
+  cfg.plugins=[QB];o.plugins.qb={i:m==="pib"?brk(L):-1};mk("c1-"+k,cfg);
+  var mx=Math.max.apply(null,C.c.map(function(x){return Math.abs(at("s_"+x[0]))}).concat([.001])),R='style="text-align:right"',
+  h='<table><thead><tr><th>Componente</th><th '+R+'>Millones de Bs</th><th '+R+'>Participación</th><th '+R+'>% del PIB</th><th '+R+'>Crec. nominal</th><th style="min-width:120px">Peso</th></tr></thead><tbody>';
+  C.c.forEach(function(x){var q=x[0],lv=at(q),sh=at("s_"+q),gr=G().s["g_"+q]?at("g_"+q):null;
+   h+='<tr title="'+x[1]+' | '+L[n]+' | '+fmt(lv,"bs")+' millones de Bs"><td>'+x[1]+'</td><td class="num">'+fmt(lv,"bs")+'</td><td class="num">'+fmt(sh,"p")+'</td><td class="num">'+fmt(at(S.pib+"_"+q),"p")+'</td><td class="num">'+fmt(gr,"%")+'</td><td><div class="contrib-bar" style="width:'+Math.max(2,Math.abs(sh)/mx*100)+'%;background:'+(lv<0?"var(--warn)":"var(--accent)")+'"></div></td></tr>';});
+  h+='<tr style="border-top:2px solid var(--border)" title="Total | '+L[n]+' | '+fmt(at(tot),"bs")+' millones de Bs"><td style="font-weight:600;color:var(--accent)">TOTAL</td><td class="num">'+fmt(at(tot),"bs")+'</td><td class="num">100.00%</td><td class="num">'+fmt(at(S.pib+"_"+tot),"p")+'</td><td class="num">'+fmt(at("g_"+tot),"%")+'</td><td></td></tr></tbody></table>';
+  $("t-"+k).innerHTML=h;
+}
+function render(){if(!D)return;if(S.tab==="doc"){mathOnce();return;}if(BAL[S.tab])renderBal(S.tab);else renderCmp(S.tab);}
+function sched(){clearTimeout(tmr);tmr=setTimeout(function(){cancelAnimationFrame(raf);raf=requestAnimationFrame(render)},60);}
+function mathOnce(){if(MATH||typeof renderMathInElement==="undefined")return;renderMathInElement($("doc-content"),{delimiters:[{left:"\\[",right:"\\]",display:true},{left:"\\(",right:"\\)",display:false}],throwOnError:false});MATH=true;}
+function fillSel(){var L=G().p.l;["w-a","w-b"].forEach(function(id){var s=$(id);s.innerHTML="";L.forEach(function(l,i){s.add(new Option(l,i))})});$("r-a").max=$("r-b").max=L.length-1;}
+function sync(){var L=G().p.l,n=Math.max(1,L.length-1);$("w-a").value=$("r-a").value=S.a;$("w-b").value=$("r-b").value=S.b;
+ $("w-fill").style.left=S.a/n*100+"%";$("w-fill").style.right=100-S.b/n*100+"%";$("w-chip").textContent=L[S.a]+" – "+L[S.b]+" · "+(S.b-S.a+1)+" de "+L.length+" periodos";}
+function setWin(a,b){var n=G().p.l.length;S.a=Math.max(0,Math.min(a,n-2));S.b=Math.min(n-1,Math.max(b,S.a+1));sync();sched();}
+function mark(){document.querySelectorAll(".mbtn[data-gran]").forEach(function(b){b.classList.toggle("active",b.dataset.gran===S.gran)});
+ document.querySelectorAll(".mbtn[data-pib]").forEach(function(b){b.classList.toggle("active",b.dataset.pib===S.pib)});
+ document.querySelectorAll(".mbtn[data-m]").forEach(function(b){b.classList.toggle("active",b.dataset.m===S[b.dataset.k])});}
+function setGran(g){var Y=G().p.y,y0=Y[S.a],y1=Y[S.b];S.gran=g;Y=G().p.y;var a=Y.findIndex(function(y){return y>=y0}),b=0;Y.forEach(function(y,i){if(y<=y1)b=i});fillSel();mark();setWin(a<0?0:a,b);}
+function switchTab(t){S.tab=t;document.querySelectorAll(".tab").forEach(function(b){var on=b.dataset.tab===t;b.classList.toggle("active",on);b.setAttribute("aria-selected",on);b.tabIndex=on?0:-1});
+ document.querySelectorAll(".tab-panel").forEach(function(p){p.classList.toggle("active",p.id==="tab-"+t)});$("win").style.display=t==="doc"?"none":"";render();}
+function build(){var tb=$("tabs"),ph="";
+ Object.keys(NAMES).forEach(function(k,i){var b=document.createElement("button");b.className="tab"+(i?"":" active");b.id="tb-"+k;b.dataset.tab=k;b.setAttribute("role","tab");b.setAttribute("aria-controls","tab-"+k);b.setAttribute("aria-selected",i?"false":"true");b.textContent=NAMES[k];tb.appendChild(b);
+  if(k==="doc")return;var h='<div class="tab-panel'+(i?"":" active")+'" id="tab-'+k+'" role="tabpanel" aria-labelledby="tb-'+k+'">';
+  if(BAL[k])h+='<div class="kpi-row" id="k-'+k+'"></div><div class="grid2"><div class="card"><div class="card-title"><span class="bar"></span>'+NAMES[k]+' (millones de Bs)</div><canvas id="c1-'+k+'" role="img" aria-label="'+NAMES[k]+' en millones de bolivianos"></canvas></div><div class="card"><div class="card-title"><span class="bar"></span>'+NAMES[k]+' (% del PIB)</div><canvas id="c2-'+k+'" role="img" aria-label="'+NAMES[k]+' como porcentaje del PIB"></canvas><p class="sub" id="n-'+k+'"></p></div></div>';
+  else h+='<div class="controls"><label>Medida</label><div class="measure-btns" id="m-'+k+'" role="group" aria-label="Medida de '+NAMES[k]+'">'+MEAS.map(function(m){return'<button class="mbtn" data-k="'+k+'" data-m="'+m[0]+'">'+m[1]+'</button>'}).join("")+'</div></div><div class="kpi-row" id="k-'+k+'"></div><div class="card"><div class="card-title"><span class="bar"></span><span id="t1-'+k+'"></span></div><canvas id="c1-'+k+'" role="img" aria-label="'+NAMES[k]+' por componente"></canvas></div><div class="card"><div class="card-title"><span class="bar"></span>Detalle del último periodo de la ventana</div><div class="contrib-wrap" id="t-'+k+'"></div></div>';
+  ph+=h+'</div>';});
+ $("panels").insertAdjacentHTML("afterbegin",ph);}
+function init(d){D=d;PAL=[cv("--accent"),cv("--accent2"),cv("--warn"),cv("--gold"),cv("--info"),"#bc8cff","#ff7b72","#79c0ff"];build();fillSel();mark();
+ var P=G().p,n=P.l.length,gd=D.meta.fecha_generacion.slice(0,10);$("gen-date").textContent=gd;$("f-emp").textContent="f = "+D.meta.factor_empalme.toFixed(4);
+ $("hdr-range").textContent=P.l[0]+" – "+P.l[n-1]+" · "+n+" periodos · generado "+gd;
+ $("win").addEventListener("click",function(e){var t=e.target.closest(".mbtn");if(!t)return;
+  if(t.dataset.yrs!==undefined){var N=G().p.l.length,k=+t.dataset.yrs,per=S.gran==="A"?1:4;setWin(k?N-k*per:0,N-1);}
+  else if(t.dataset.gran)setGran(t.dataset.gran);else if(t.dataset.pib){S.pib=t.dataset.pib;mark();sched();}});
+ $("panels").addEventListener("click",function(e){var t=e.target.closest(".mbtn[data-m]");if(t){S[t.dataset.k]=t.dataset.m;mark();render();}});
+ $("r-a").addEventListener("input",function(){setWin(Math.min(+this.value,S.b-1),S.b)});$("r-b").addEventListener("input",function(){setWin(S.a,Math.max(+this.value,S.a+1))});
+ $("w-a").addEventListener("change",function(){setWin(Math.min(+this.value,S.b-1),S.b)});$("w-b").addEventListener("change",function(){setWin(S.a,Math.max(+this.value,S.a+1))});
+ $("tabs").addEventListener("click",function(e){var t=e.target.closest(".tab");if(t)switchTab(t.dataset.tab)});
+ $("tabs").addEventListener("keydown",function(e){var T=[].slice.call(document.querySelectorAll(".tab")),i=T.findIndex(function(b){return b.dataset.tab===S.tab});
+  if(e.key==="ArrowRight"||e.key==="ArrowLeft"){i=(i+(e.key==="ArrowRight"?1:T.length-1))%T.length;switchTab(T[i].dataset.tab);T[i].focus();}});
+ setWin(n-40,n-1);switchTab("glob");setTimeout(function(){$("loading").style.display="none"},200);}
+function load(){if(typeof INLINE_DATA!=="undefined"){init(INLINE_DATA);return;}
+ fetch("dashboard_data.json").then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}).then(init).catch(function(){$("loading").style.display="none";var e=$("error-msg");e.style.display="block";
+  e.textContent="No se pudo cargar dashboard_data.json. Si abriste el archivo con file://, el navegador bloquea la lectura: ejecuta datos_spnf.R (genera index.html con los datos incrustados) o abre la carpeta con un servidor local (python -m http.server).";});}
+document.addEventListener("DOMContentLoaded",load);
+</script>
+</body>
+</html>
