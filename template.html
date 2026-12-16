@@ -82,7 +82,7 @@ tbody td{padding:7px 12px;color:var(--text)}tbody td.num{font-family:var(--mono)
 <body>
 <div id="loading"><div class="spinner"></div><p>Cargando datos...</p></div>
 <header>
-  <div class="logo">Fuente &middot; MEFP / INE</div>
+  <div class="logo">Fuente · MEFP / INE</div>
   <h1>Dashboard del Balance del SPNF</h1>
   <div class="subtitle" id="hdr-range"></div>
 </header>
@@ -90,7 +90,7 @@ tbody td{padding:7px 12px;color:var(--text)}tbody td.num{font-family:var(--mono)
   <div id="error-msg" role="alert"></div>
   <div class="tabs" id="tabs" role="tablist" aria-label="Secciones del dashboard"></div>
   <div class="controls" id="win" role="group" aria-label="Ventana temporal">
-    <label for="w-a">Periodo</label><select id="w-a" aria-label="Desde"></select><span class="arr" aria-hidden="true">&#8594;</span><select id="w-b" aria-label="Hasta"></select>
+    <label for="w-a">Periodo</label><select id="w-a" aria-label="Desde"></select><span class="arr" aria-hidden="true">→</span><select id="w-b" aria-label="Hasta"></select>
     <div class="dual"><div class="rail"></div><div class="fill" id="w-fill"></div><input type="range" id="r-a" min="0" aria-label="Inicio de la ventana"><input type="range" id="r-b" min="0" aria-label="Fin de la ventana"></div>
     <div class="measure-btns" role="group" aria-label="Rangos rápidos"><button class="mbtn" data-yrs="1">1A</button><button class="mbtn" data-yrs="3">3A</button><button class="mbtn" data-yrs="5">5A</button><button class="mbtn" data-yrs="10">10A</button><button class="mbtn" data-yrs="0">Todo</button></div>
     <div class="measure-btns" role="group" aria-label="Granularidad"><button class="mbtn" data-gran="T">Trimestral</button><button class="mbtn" data-gran="A4">4 trimestres</button><button class="mbtn" data-gran="A">Anual</button></div>
@@ -99,32 +99,63 @@ tbody td{padding:7px 12px;color:var(--text)}tbody td.num{font-family:var(--mono)
   </div>
   <div id="panels">
   <div class="tab-panel" id="tab-doc" role="tabpanel" aria-labelledby="tb-doc"><div class="card"><div class="doc" id="doc-content">
-    <h2>¿Qúe mide este dashboard?</h2>
-    <p>Las <strong>operaciones consolidadas del Sector Público No Financiero (SPNF)</strong> registran los ingresos y egresos del gobierno general y las empresas públicas no financieras, en millones de bolivianos. Cada balance se expresa en millones de Bolivianos y como porcentaje del PIB a precios corrientes. El Superávit = bueno (verde); déficit = malo (rojo).</p>
-    <h2>Balances</h2>
+    <h2>¿Qué mide este tablero?</h2>
+    <p>El tablero resume las <strong>operaciones consolidadas del Sector Público No Financiero (SPNF)</strong>, que comprende al gobierno general y a las empresas públicas no financieras. Los ingresos, egresos y balances son flujos nominales trimestrales expresados en millones de bolivianos corrientes. También se presentan como porcentaje del PIB a precios corrientes para dimensionarlos respecto al tamaño de la economía boliviana.</p>
+    <p>El tablero no mide deuda ni financiamiento. El financiamiento es la contrapartida del balance global: <span class="mono">Financiamiento = −Balance global</span>.</p>
+    <h2>Los tres balances</h2>
     <div class="formula">\[ B^{glob}_t = IT_t - ET_t \qquad B^{prim}_t = IT_t - ET_t + I^{ext}_t + I^{int}_t \qquad B^{cor}_t = IC_t - EC_t \]</div>
-    <p>donde \(IT\) son ingresos totales, \(ET\) egresos totales, \(IC\) ingresos corrientes, \(EC\) egresos corrientes, e \(I^{ext}\), \(I^{int}\) los intereses de la deuda externa e interna. El balance global coincide con SUP (DEF) GLOBAL y el corriente con SUP (DEF) CORRIENTE de la fuente.</p>
-    <h2>Granularidad y razón al PIB</h2>
-    <div class="formula">\[ b_t = 100\cdot\frac{B_t}{PIB_t} \qquad X^{4T}_t=\sum_{j=0}^{3}X_{t-j} \qquad X^{anual}_a=\sum_{q=1}^{4}X_{a,q} \]</div>
-    <p>Los flujos se suman: el año es la suma de sus cuatro trimestres y <span class="mono">4 trimestres</span> es la suma móvil de los últimos cuatro, que elimina la estacionalidad y se actualiza cada trimestre. Los cocientes se calculan sobre las series ya agregadas.</p>
-    <h2>PIB y cambio de base</h2>
-    <p>El PIB a precios corrientes proviene del INE con dos bases: 1990 (hasta 2016, publicado en miles de Bs y convertido a millones) y 2017 (desde 2017). <strong>PIB sin empalme</strong> las une tal cual; el nivel sube de golpe en 2017 por el cambio metodológico, no por la economía, y las razones antes y después de ese año no son comparables. Las ventanas de 4 trimestres que cruzan 2017 mezclan ambas bases.</p>
-    <div class="formula">\[ PIB^{emp}_t = f\cdot PIB^{b1990}_t\;\;(t<2017),\qquad f=\frac{\sum_q PIB^{b2017}_{2017,q}}{\sum_q PIB^{b1990}_{2017,q}} \]</div>
-    <p><strong>PIB empalmado</strong> retropola la base 1990 con el factor \(f\) del año de enlace (<span class="mono" id="f-emp"></span>). Es una aproximación: la razón entre bases no es constante en los años de solape (2017-2024), as&iacute; que sirve para ver tendencia, no cifras exactas.</p>
-    <h2>Ingresos y egresos</h2>
-    <div class="formula">\[ s_{i,t}=100\cdot\frac{X_{i,t}}{X^{total}_t} \qquad g_{i,t}=100\left(\frac{X_{i,t}}{X_{i,t-k}}-1\right) \]</div>
-    <p>Los componentes suman exactamente el total de cada periodo (ingresos: corrientes + capital; egresos: corrientes + capital). El crecimiento es <strong>nominal</strong> (sin deflactar) frente al mismo trimestre del a&ntilde;o anterior (k=4), a los 4 trimestres previos (k=4) o al a&ntilde;o anterior (k=1), y solo se calcula sobre series positivas.</p>
-    <h2>Actualización y notas</h2>
-    <ul><li>Los trimestres completos de 2025 y 2026 provienen de los archivos mensuales del MEFP y reemplazan a la serie histórica.</li>
-    <li>Un trimestre con menos de tres meses no entra a las series; se usa en el <em>acumulado</em> del a&ntilde;o frente al mismo periodo del a&ntilde;o anterior.</li>
-    <li>Las cifras recientes son preliminares y sujetas a revisión.</li></ul>
-    <p><em>Fuente: Ministerio de Economía y Finanzas Públicas (MEFP); PIB: Instituto Nacional de Estadística (INE). Generado: <span id="gen-date"></span></em></p>
+    <p>donde \(IT\) son ingresos totales, \(ET\) egresos totales, \(IC\) ingresos corrientes, \(EC\) egresos corrientes, e \(I^{ext}\), \(I^{int}\) los intereses de la deuda externa e interna.</p>
+    <ul>
+      <li><strong>Balance global (\(B^{glob}_t\)):</strong> mide el resultado total del sector en el período: ingresos totales menos egresos totales</li>
+      <li><strong>Balance primario (\(B^{prim}_t\)):</strong> mide el resultado antes de pagar intereses de la deuda. Como los intereses forman parte de los egresos corrientes, se suman de vuelta para excluirlos. Un superávit primario acompañado de un déficit global indica que el pago de intereses explica al menos parte del déficit.</li>
+      <li><strong>Balance corriente (\(B^{cor}_t\)):</strong> mide el ahorro corriente del sector: ingresos corrientes menos egresos corrientes, sin operaciones de capital.</li>
+    </ul>
+    <h2>Frecuencia y razón al PIB</h2>
+    <div class="formula">\[ b_t = \frac{B_t}{PIB_t}\cdot 100 \qquad X^{4T}_t=\sum_{j=0}^{3}X_{t-j} \qquad X^{anual}_a=\sum_{q=1}^{4}X_{a,q} \]</div>
+    <p>Se presenta los valores en formato: <strong>Trimestral</strong>, <strong>4 trimestres</strong> (suma móvil de los últimos cuatro trimestres terminados en \(t\)), que elimina la estacionalidad y se actualiza cada trimestre y <strong>Anual</strong>, que es la suma de los cuatro trimestres del año; los años sin cuatro trimestres completos no se muestran.</p>
+    <h2>PIB: cambio de base y empalme</h2>
+    <p>El PIB a precios corrientes proviene del INE y corresponde a dos versiones de las cuentas nacionales: año base <strong>1990</strong> (publicado en miles de Bs y convertido a millones) y año base <strong>2017</strong> (ya en millones de Bs). El cambio de base realizado por el INE incorpora cambios metodológicos y modifica la estructura de la economía, lo que puede afectar el nivel del PIB, por lo que el PIB de una base no es directamente comparable con el de la otra. Si bien el procedimiento recomendable es empalmar las series para obtener una trayectoria histórica consistente, se presentan tanto las series originales como las empalmadas, con el propósito de evaluar las diferencias en los indicadores fiscales.</p>
+    <p><strong>PIB sin empalme</strong> Se construye mediante la concatenación de ambas series, utilizando el PIB de la base 1990 para el periodo 1990–2016 y el de la nueva base 2017 desde ese año en adelante. Aunque la serie de la base 1990 también dispone de información para el periodo 2017–2024, este tramo se excluye de la construcción. Por tanto, las razones fiscales respecto al PIB a ambos lados de 2017 no son directamente comparables. Asimismo, las ventanas móviles de cuatro trimestres que atraviesan dicho año combinan denominadores correspondientes a distintas bases. En las gráficas de indicadores expresados como porcentaje del PIB, la línea punteada identifica el cambio de base cuando se utiliza esta alternativa.</p>
+    <p><strong>PIB empalmado</strong> Se construye mediante la retropolación de la serie de la base 1990, utilizando un factor de enlace constante calculado a partir de los totales anuales de 2017:</p>
+    <div class="formula">\[ PIB_t^{emp} = \begin{cases} f\cdot PIB_t^{b1990}, & t<2017,\\ PIB_t^{b2017}, & t\ge 2017, \end{cases} \qquad f=\frac{\sum_{q=1}^{4} PIB^{b2017}_{2017,q}}{\sum_{q=1}^{4} PIB^{b1990}_{2017,q}} \]</div>
+    <p>El factor de enlace es <span class="mono" id="f-emp"></span>. Este se aplica únicamente al periodo anterior a 2017, de manera que el total anual de dicho año coincide en ambas bases, mientras que el periodo posterior conserva los valores oficiales de la nueva base. Al calcular el factor con los totales anuales, se preserva el perfil estacional de la serie original.</p>
+    <p>El empalme <strong>solo cambia el denominador</strong>: los balances y demás flujos en millones de Bs son idénticos con y sin empalme.</p>
+    <h2>Ingresos y egresos por componente</h2>
+    <p>Los componentes se agrupan en corrientes y de capital:</p>
+    <ul>
+      <li><strong>Ingresos:</strong> corrientes (tributarios, impuestos sobre hidrocarburos, hidrocarburos, otras empresas, transferencias corrientes y otros ingresos corrientes) e ingresos de capital.</li>
+      <li><strong>Egresos:</strong> corrientes (servicios personales, bienes y servicios, intereses de deuda externa, intereses de deuda interna, transferencias corrientes, otros egresos corrientes y gastos no identificados) y egresos de capital.</li>
+    <p>Para analizar los componentes se utilizan tres indicadores:</p>
+    </ul>
+    <div class="formula">\[ s_{i,t}=\frac{X_{i,t}}{X^{total}_t}\cdot 100 \qquad p_{i,t}=\frac{X_{i,t}}{PIB_t}\cdot 100 \qquad g_{i,t}=\left(\frac{X_{i,t}}{X_{i,t-k}}-1\right)100 \]</div>
+    <p>Donde \(X_{i,t}\) representa el valor del componente \(i\) en el periodo \(t\), \(X_t^{total}\) corresponde al total de ingresos o egresos, según corresponda, y \(PIB_t\) representa el producto interno bruto nominal. Por su parte, \(k\) indica el número de periodos utilizados para calcular la variación.</p>
+    <p>Con los botones de medida se elige entre:</p>
+    <ul>
+      <li><strong>Millones de Bs:</strong> presenta los niveles nominales de cada componente y del total correspondiente.</li>
+      <li><strong>% del PIB:</strong> expresa el valor de cada componente como proporción del PIB nominal. El resultado depende de la serie de PIB seleccionada (sin empalme o empalmada).</li>
+      <li><strong>Participación:</strong> Mide qué porcentaje representa un componente \(i\) respecto al total de ingresos o egresos en el periodo \(t\).</li>
+    </ul>
+    <p>El crecimiento \(g\) es <strong>nominal</strong> (no descuenta inflación) y compara cada período con el mismo trimestre del año anterior en la vista trimestral (\(k=4\)), con los 4 trimestres previos en la vista de 4 trimestres (\(k=4\)) o con el año anterior en la vista anual (\(k=1\)). Solo se calcula cuando el valor de comparación es positivo; por eso algunas celdas pueden quedar vacías. «Gastos no identificados» no tiene crecimiento calculado.</p>
+    <p>La tabla inferior muestra el último período de la ventana: nivel, participación, % del PIB, crecimiento nominal y una barra de peso relativo. La tarjeta «Mayor componente» destaca el componente con mayor participación en ese período.</p>
+    <h2>Controles y lectura de las tarjetas</h2>
+    <ul>
+      <li><strong>Ventana de tiempo:</strong> los selectores y el deslizador permiten elegir el tramo; los botones 1A, 3A, 5A, 10A y Todo seleccionan rangos rápidos. La ventana afecta las tarjetas, las gráficas y la tabla.</li>
+      <li><strong>Tarjetas de balances:</strong> «Último período» es el extremo derecho de la ventana seleccionada, no necesariamente el último dato disponible; «Promedio de la ventana» es el promedio simple de los valores de la ventana; «Mínimo» es el menor valor de la ventana; «Períodos con superávit» cuenta los períodos con balance positivo dentro de la ventana.</li>
+      <li><strong>Serie del PIB:</strong> afecta todas las cifras y gráficas expresadas como % del PIB. En la tabla de ingresos y egresos cambia la columna «% del PIB» aunque la gráfica esté en otra medida.</li>
+      <li><strong>Gráficas:</strong> en balances, barras verdes para superávit y rojas para déficit; en ingresos y egresos, barras apiladas por componente. La línea punteada marca el cambio de base de 2017 cuando se usa PIB sin empalme.</li>
+    </ul>
+    <h2>Actualización, cobertura y advertencias</h2>
+    <ul>
+      <li>Un trimestre con menos de tres meses no entra a las series.</li>
+      <li>Las cifras recientes son preliminares y están sujetas a revisión.</li>
+    </ul>
+    <p><em>Fuente: Ministerio de Economía y Finanzas Públicas (MEFP); Instituto Nacional de Estadística (INE). Generado: <span id="gen-date"></span></em></p>
   </div></div></div>
   </div>
 </div>
 <!--INLINE_DATA-->
 <script>
-var D=null,S={tab:"glob",gran:"T",a:0,b:1,pib:"pp",ing:"nivel",egr:"nivel"},CH={},tmr=0,raf=0,MATH=false,PAL=[];
+var D=null,S={tab:"glob",gran:"A",a:0,b:1,pib:"pp",ing:"nivel",egr:"nivel"},CH={},tmr=0,raf=0,MATH=false,PAL=[];
 var NF=new Intl.NumberFormat("es-BO",{maximumFractionDigits:0});
 var NAMES={glob:"Balance global",prim:"Balance primario",cor:"Balance corriente",ing:"Ingresos",egr:"Egresos",doc:"Documentación"};
 var BAL={glob:"bal_glob",prim:"bal_prim",cor:"bal_cor"};
@@ -150,14 +181,13 @@ function brk(L){return S.pib==="pp"?L.findIndex(function(l){return l.slice(-4)==
 function bar(L,v,name,u){var C=function(x){return x<0?cv("--warn"):cv("--accent2")};
  return{type:"bar",data:{labels:L,datasets:[{label:name,data:v,backgroundColor:v.map(function(x){return C(x)+"BF"}),hoverBackgroundColor:v.map(C),borderRadius:2}]},options:opts(u)};}
 function renderBal(k){
-  var key=BAL[k],L=G().p.l.slice(S.a,S.b+1),v=sl(key),r=sl(S.pib+"_"+key),n=L.length-1,Y=D.ytd,y=Y.items[key],
+  var key=BAL[k],L=G().p.l.slice(S.a,S.b+1),v=sl(key),r=sl(S.pib+"_"+key),n=L.length-1,
       ok=r.filter(function(x){return x!=null}),mn=ok.length?Math.min.apply(null,ok):null,nv=v.filter(function(x){return x!=null}).length;
   $("k-"+k).innerHTML=kpi("Último periodo · "+L[n],fmt(v[n],"bs"),"Millones de Bs · "+GN[S.gran],sg(v[n]))
    +kpi("% del PIB · "+L[n],fmt(r[n],"%"),PN[S.pib],sg(r[n]))
    +kpi("Promedio de la ventana",fmt(mean(r),"%"),"% del PIB · "+L.length+" periodos",sg(mean(r)))
    +kpi("Mínimo de la ventana",fmt(mn,"%"),mn==null?"":L[r.indexOf(mn)],sg(mn))
-   +kpi("Periodos con superávit",v.filter(function(x){return x>0}).length+" de "+nv,"dentro de la ventana","neu")
-   +kpi("Acumulado Ene–"+Y.mes+" "+Y.anio,fmt(y.act,"bs"),"Mismo periodo "+Y.previo+": "+fmt(y.prev,"bs"),sg(y.act));
+   +kpi("Periodos con superávit",v.filter(function(x){return x>0}).length+" de "+nv,"dentro de la ventana","neu");
   mk("c1-"+k,bar(L,v,NAMES[k],"bs"));
   var c=bar(L,r,NAMES[k]+" / PIB","%");c.plugins=[QB];c.options.plugins.qb={i:brk(L)};mk("c2-"+k,c);
   $("n-"+k).textContent=S.pib==="pp"?"PIB sin empalme: base 1990 hasta 2016 y base 2017 desde 2017. La línea punteada marca el cambio de base; por esa razón el nivel del PIB sube ≈"+((D.meta.factor_empalme-1)*100).toFixed(0)+"% y las razones antes y después de 2017 no son comparables.":"PIB empalmado: la serie base 1990 (hasta 2016) se multiplica por "+D.meta.factor_empalme.toFixed(4)+", la razón entre ambas bases en 2017. Es una aproximación.";
@@ -187,10 +217,12 @@ function mathOnce(){if(MATH||typeof renderMathInElement==="undefined")return;ren
 function fillSel(){var L=G().p.l;["w-a","w-b"].forEach(function(id){var s=$(id);s.innerHTML="";L.forEach(function(l,i){s.add(new Option(l,i))})});$("r-a").max=$("r-b").max=L.length-1;}
 function sync(){var L=G().p.l,n=Math.max(1,L.length-1);$("w-a").value=$("r-a").value=S.a;$("w-b").value=$("r-b").value=S.b;
  $("w-fill").style.left=S.a/n*100+"%";$("w-fill").style.right=100-S.b/n*100+"%";$("w-chip").textContent=L[S.a]+" – "+L[S.b]+" · "+(S.b-S.a+1)+" de "+L.length+" periodos";}
-function setWin(a,b){var n=G().p.l.length;S.a=Math.max(0,Math.min(a,n-2));S.b=Math.min(n-1,Math.max(b,S.a+1));sync();sched();}
+function setWin(a,b){var n=G().p.l.length;S.a=Math.max(0,Math.min(a,n-2));S.b=Math.min(n-1,Math.max(b,S.a+1));sync();mark();sched();}
 function mark(){document.querySelectorAll(".mbtn[data-gran]").forEach(function(b){b.classList.toggle("active",b.dataset.gran===S.gran)});
  document.querySelectorAll(".mbtn[data-pib]").forEach(function(b){b.classList.toggle("active",b.dataset.pib===S.pib)});
- document.querySelectorAll(".mbtn[data-m]").forEach(function(b){b.classList.toggle("active",b.dataset.m===S[b.dataset.k])});}
+ document.querySelectorAll(".mbtn[data-m]").forEach(function(b){b.classList.toggle("active",b.dataset.m===S[b.dataset.k])});
+ var N=G().p.l.length,per=S.gran==="A"?1:4;
+ document.querySelectorAll(".mbtn[data-yrs]").forEach(function(b){var k=+b.dataset.yrs,on=k===0?(S.a===0&&S.b===N-1):(S.a===N-k*per&&S.b===N-1);b.classList.toggle("active",on)});}
 function setGran(g){var Y=G().p.y,y0=Y[S.a],y1=Y[S.b];S.gran=g;Y=G().p.y;var a=Y.findIndex(function(y){return y>=y0}),b=0;Y.forEach(function(y,i){if(y<=y1)b=i});fillSel();mark();setWin(a<0?0:a,b);}
 function switchTab(t){S.tab=t;document.querySelectorAll(".tab").forEach(function(b){var on=b.dataset.tab===t;b.classList.toggle("active",on);b.setAttribute("aria-selected",on);b.tabIndex=on?0:-1});
  document.querySelectorAll(".tab-panel").forEach(function(p){p.classList.toggle("active",p.id==="tab-"+t)});$("win").style.display=t==="doc"?"none":"";render();}
@@ -213,7 +245,7 @@ function init(d){D=d;PAL=[cv("--accent"),cv("--accent2"),cv("--warn"),cv("--gold
  $("tabs").addEventListener("click",function(e){var t=e.target.closest(".tab");if(t)switchTab(t.dataset.tab)});
  $("tabs").addEventListener("keydown",function(e){var T=[].slice.call(document.querySelectorAll(".tab")),i=T.findIndex(function(b){return b.dataset.tab===S.tab});
   if(e.key==="ArrowRight"||e.key==="ArrowLeft"){i=(i+(e.key==="ArrowRight"?1:T.length-1))%T.length;switchTab(T[i].dataset.tab);T[i].focus();}});
- setWin(n-40,n-1);switchTab("glob");setTimeout(function(){$("loading").style.display="none"},200);}
+ setWin(0,n-1);switchTab("glob");setTimeout(function(){$("loading").style.display="none"},200);}
 function load(){if(typeof INLINE_DATA!=="undefined"){init(INLINE_DATA);return;}
  fetch("dashboard_data.json").then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}).then(init).catch(function(){$("loading").style.display="none";var e=$("error-msg");e.style.display="block";
   e.textContent="No se pudo cargar dashboard_data.json. Si abriste el archivo con file://, el navegador bloquea la lectura: ejecuta datos_spnf.R (genera index.html con los datos incrustados) o abre la carpeta con un servidor local (python -m http.server).";});}

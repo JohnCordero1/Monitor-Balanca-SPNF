@@ -181,21 +181,7 @@ measures <- function(d, lag) {
 }
 gran <- list(T = measures(agg$T, 4), A4 = measures(agg$A4, 4), A = measures(agg$A, 1))
 
-# ---- 6. Acumulado del año en curso vs mismo periodo del año anterior --------
-mm   <- bind_rows(n25$month, n26$month) %>% filter(!is.na(value))
-ult  <- filter(n26$month, !is.na(value)); 
-mcut <- max(ult$month); yA <- max(ult$year); 
-yP <- yA - 1
-acum <- function(yy) { x <- mm %>% filter(year == yy, month <= mcut) %>% group_by(key) %>% summarise(v = sum(value), .groups = "drop")
-  v <- setNames(x$v, x$key)
-  c(v, bal_glob = v[["ing_tot"]] - v[["egr_tot"]], bal_cor = v[["ing_cor"]] - v[["egr_cor"]],
-    bal_prim = v[["ing_tot"]] - v[["egr_tot"]] + v[["egr_intext"]] + v[["egr_intint"]]) }
-a <- acum(yA); p <- acum(yP); ks <- c("ing_tot", "egr_tot", "bal_glob", "bal_prim", "bal_cor")
-ytd <- list(mes = c("Ene","Feb","Mar","Abr","May","Jun","Jul","Ago","Sep","Oct","Nov","Dic")[mcut], anio = yA, previo = yP,
-            items = setNames(lapply(ks, function(k) list(act = a[[k]], prev = p[[k]])), ks))
-say(sprintf("Acumulado Ene-%s %d: balance global %.1f vs %.1f en %d", ytd$mes, yA, a[["bal_glob"]], p[["bal_glob"]], yP))
-
-# ---- 7. Serialización -------------------------------------------------------
+# ---- 6. Serialización -------------------------------------------------------
 ult_l <- tail(agg$T$l, 1)
 meta <- list(variable = "Balance del SPNF", titulo = "Dashboard del Balance del SPNF",
   fuente = "Ministerio de Economía y Finanzas Públicas (MEFP); PIB: Instituto Nacional de Estadística (INE)",
@@ -203,9 +189,8 @@ meta <- list(variable = "Balance del SPNF", titulo = "Dashboard del Balance del 
   decimales = 2, polaridad = list(sube = "bueno"), ultimo_trimestre = ult_l, factor_empalme = f_emp,
   anio_cambio_base = ANIO_BASE_NUEVA, fecha_generacion = format(now(), "%Y-%m-%dT%H:%M:%S%z"),
   notas = c("Anual = suma de trimestres completos; 4T = suma móvil de 4 trimestres.",
-            paste0("El trimestre en curso (", ytd$mes, " ", yA, ") es parcial y solo se usa en el acumulado."),
             "Cifras recientes preliminares y sujetas a revisión."))
-js <- toJSON(list(meta = meta, gran = gran, ytd = ytd), auto_unbox = TRUE, null = "null", na = "null", digits = 4)
+js <- toJSON(list(meta = meta, gran = gran), auto_unbox = TRUE, null = "null", na = "null", digits = 4)
 writeLines(js, OUT_JSON, useBytes = TRUE)
 
 tpl <- paste(readLines(F$tpl, encoding = "UTF-8", warn = FALSE), collapse = "\n")
